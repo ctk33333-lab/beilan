@@ -31,7 +31,7 @@ input{width:100%;font:700 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-
 
 <div id="setup">
 <div class="card"><label for="sn">遊戲序號（盒子內側）</label><input id="sn" placeholder="HF-XXXX-XXXX" autocomplete="off" maxlength="14">
-<div class="roles"><button class="hq" id="bHQ" onclick="pick('hq')">總部</button><button class="fd" id="bFD" onclick="pick('fd')">外勤（播音室）</button></div>
+<div class="roles"><button class="hq" id="bHQ" onclick="pick('hq')">總部</button><button class="fd" id="bFD" onclick="pick('fd')">播音室組</button></div>
 <button class="go" id="go" onclick="start()" disabled>開機連線</button><div class="msg" id="m"></div></div>
 <p class="small">第一次使用會詢問麥克風權限，請按「允許」。<br>建議兩隊分開房間，或戴耳機，避免回音。</p>
 </div>
@@ -103,7 +103,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)tx(false)})
 function vu(){if(!stream)return;const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);const d=new Uint8Array(an.frequencyBinCount);
  (function f(){an.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));$('vu').style.width=(txOn?Math.min(100,m*1.6):0)+'%';requestAnimationFrame(f)})()}
 // ---- 連線 ----
-function wire(c){conn=c;c.on('data',d=>{if(d&&typeof d.ptt=='boolean')setRx(d.ptt)});c.on('open',()=>{status('頻道暢通','ok');$('ptt').disabled=false;$('who').textContent='已接上'+(role=='hq'?'外勤':'總部')});
+function wire(c){conn=c;c.on('data',d=>{if(d&&typeof d.ptt=='boolean')setRx(d.ptt)});c.on('open',()=>{status('頻道暢通','ok');$('ptt').disabled=false;$('who').textContent='已接上'+(role=='hq'?'播音室組':'總部')});
  c.on('close',lost);c.on('error',lost)}
 function wireCall(k){call=k;k.on('stream',rs=>{if(call===k)playRemote(rs)});k.on('close',()=>{if(call===k)lost()})}
 function lost(){if(!conn&&!call)return;conn=null;call=null;rxOn=false;pttR=false;if(rxGain)rxGain.gain.value=0;if(noiseG)noiseG.gain.value=0;$('ptt').disabled=true;status('對方離線，等待重新連線……','');$('who').textContent='';dial()}
@@ -115,13 +115,13 @@ async function start(){$('m').textContent='';const s=CH?'':norm($('sn').value);c
  if(!stream){try{stream=await getMic()}catch(e){micHelp(e);return}}
  stream.getAudioTracks().forEach(t=>t.enabled=false);makeNoise();vu();
  const room='hfradio-'+h.slice(0,16);meId=room+'-'+role;themId=room+'-'+(role=='hq'?'fd':'hq');
- $('setup').style.display='none';$('radio').style.display='block';$('ch').textContent='CH '+(CH?CH.slice(0,4).toUpperCase():s.slice(2,6)+'-'+s.slice(6))+'　'+(role=='hq'?'總部':'外勤');status('開機中……','');
+ $('setup').style.display='none';$('radio').style.display='block';$('ch').textContent='CH '+(CH?CH.slice(0,4).toUpperCase():s.slice(2,6)+'-'+s.slice(6))+'　'+(role=='hq'?'總部':'播音室組');status('開機中……','');
  if(typeof Peer=='undefined'){status('連線元件載入失敗：請確認手機有網路，再重新整理。','');return}
  peer=new Peer(meId,{debug:1});
- peer.on('open',()=>{status(role=='hq'?'等待外勤接上……':'呼叫總部中……','');dial()});
+ peer.on('open',()=>{status(role=='hq'?'等待播音室組接上……':'呼叫總部中……','');dial()});
  peer.on('connection',c=>{wire(c)});
  peer.on('call',k=>{if(call&&call!==k){try{call.close()}catch(e){}}k.answer(stream);wireCall(k)});
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
- peer.on('error',e=>{if(e.type=='unavailable-id'){status('這個序號的'+(role=='hq'?'總部':'外勤')+'已經有人在用了。','');$('who').textContent='兩隊要各選不同的身分。'}
+ peer.on('error',e=>{if(e.type=='unavailable-id'){status('這個序號的'+(role=='hq'?'總部':'播音室組')+'已經有人在用了。','');$('who').textContent='兩隊要各選不同的身分。'}
   else if(e.type=='peer-unavailable'){}else if(e.type=='network'||e.type=='server-error'||e.type=='socket-error'){status('連不上配對伺服器，請檢查網路。','')}})}
 </script></body></html>
