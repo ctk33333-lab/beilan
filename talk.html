@@ -47,6 +47,19 @@ input{width:100%;font:700 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const H=["cd54a9192ebf8fdfd9bfa14f", "12587a6c2ff61b27b008183f", "44f3adc37aebb4d03c222558", "6d052e5b442f7bee93bb2c14", "4428451ed820c3935e78e28f", "f4a9b4fe4fca3b9ebd7df1a0", "2cde35c58e81718e8612da06", "43672dbca4f11b3b91d1b43c", "72cdb0449b5cf508561346a6", "814587c113ed1c0e4ca57e51"], SALT='haifeng-1987-';
+
+const MICOPT={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}};
+function getMic(){return navigator.mediaDevices.getUserMedia(MICOPT)}
+function micHelp(e){const n=(e&&e.name)||'';const ua=navigator.userAgent;const ios=/iPhone|iPad/.test(ua);
+ let t;
+ if(!window.isSecureContext||!navigator.mediaDevices)t='這個網頁不能用麥克風：請用 Chrome（Android）或 Safari（iPhone）直接打開網址，不要在 LINE、FB 或 Claude 裡面開。';
+ else if(n=='NotFoundError')t='找不到麥克風。';
+ else if(ios)t='麥克風被擋住了：到 iPhone「設定 → Safari → 麥克風」選「允許」（或「詢問」），再回來重新整理這一頁。';
+ else t='麥克風被擋住了。請照這樣開：①點網址列最左邊的圖示（⊜ 或 🔒）→「權限」→ 麥克風 →「允許」；如果那裡沒有選項：②到手機「設定 → 應用程式 → Chrome → 權限 → 麥克風 → 允許」。開完回來按「重試麥克風」。';
+ $('m').innerHTML=t+'<br><button class="go" style="margin-top:10px" onclick="askMic(true)">重試麥克風</button>'}
+async function askMic(show){if(stream)return;try{stream=await getMic();stream.getAudioTracks().forEach(t=>t.enabled=false);$('m').textContent='麥克風已就緒 ✓'}catch(e){if(show!==false)micHelp(e)}}
+window.addEventListener('load',()=>askMic(true));
+
 let role=null,peer=null,conn=null,call=null,stream=null,ac=null,txOn=false,rxOn=false,retry=null,meId='',themId='',rxGain=null,noiseG=null;
 const $=id=>document.getElementById(id);
 const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -86,7 +99,7 @@ function dial(){clearTimeout(retry);if(role!='fd'||conn)return;const c=peer.conn
 async function start(){$('m').textContent='';const s=CH?'':norm($('sn').value);const h=CH?CH+'00000000':(await sha(SALT+s)).slice(0,24);
  if(!CH&&!H.includes(h)){$('m').textContent='序號不正確，請再確認一次（字母 O 和數字 0、I 和 1 不會出現）。';return}
  ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
- try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){$('m').textContent='拿不到麥克風：請在瀏覽器設定裡允許這個網站使用麥克風。';return}
+ if(!stream){try{stream=await getMic()}catch(e){micHelp(e);return}}
  stream.getAudioTracks().forEach(t=>t.enabled=false);makeNoise();vu();
  const room='hfradio-'+h.slice(0,16);meId=room+'-'+role;themId=room+'-'+(role=='hq'?'fd':'hq');
  $('setup').style.display='none';$('radio').style.display='block';$('ch').textContent='CH '+(CH?CH.slice(0,4).toUpperCase():s.slice(2,6)+'-'+s.slice(6))+'　'+(role=='hq'?'總部':'外勤');status('開機中……','');
