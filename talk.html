@@ -85,13 +85,14 @@ function gate(){const on=pttR||(performance.now()-voiceT<450&&!txOn);if(on===rxO
  if(noiseG)noiseG.gain.setTargetAtTime(on?.04:0,ac.currentTime,.02);if(rxGain)rxGain.gain.setTargetAtTime(on?1:0,ac.currentTime,.02);
  if(on){click();status('對方發話中……','rx');$('ptt').disabled=true}else{beep();status('頻道暢通','ok');$('ptt').disabled=!conn}}
 // ---- 收音：無線電濾波 ----
-function playRemote(rs){const a=new Audio();a.srcObject=rs;a.muted=true;a.play().catch(()=>{});
+function playRemote(rs){if(window._ch){const o=window._ch;try{o.src.disconnect();o.g.disconnect()}catch(e){}try{o.a.pause();o.a.srcObject=null}catch(e){}}
+ const a=new Audio();a.muted=true;a.volume=0;a.srcObject=rs;a.play().catch(()=>{});
  const src=ac.createMediaStreamSource(rs),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),ws=ac.createWaveShaper();hp.type='highpass';hp.frequency.value=350;lp.type='lowpass';lp.frequency.value=3000;
  const k=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;k[i]=Math.tanh(2.2*x)}ws.curve=k;rxGain=ac.createGain();rxGain.gain.value=0;
  src.connect(hp);hp.connect(lp);lp.connect(ws);ws.connect(rxGain);rxGain.connect(out());
  const an=ac.createAnalyser();an.fftSize=512;src.connect(an);const d=new Float32Array(an.fftSize);
  if(!rxLoop){rxLoop=true;setInterval(()=>{if(!window._an)return;window._an.getFloatTimeDomainData(d);let e=0;for(const x of d)e+=x*x;if(Math.sqrt(e/d.length)>.02&&!txOn)voiceT=performance.now();gate()},60)}
- window._an=an}
+ window._an=an;window._ch={a,src,g:rxGain}}
 // ---- 發話 ----
 function tx(on){if(!conn||!stream||(on&&rxOn)||on===txOn)return;txOn=on;stream.getAudioTracks().forEach(t=>t.enabled=on);$('ptt').classList.toggle('on',on);
  try{conn.send({ptt:on})}catch(e){}clearInterval(window._hb);if(on)window._hb=setInterval(()=>{try{conn&&conn.send({ptt:true})}catch(e){}},400);if(on){click();status('發話中……放開＝結束','tx')}else{beep();status('頻道暢通','ok')}}
@@ -104,10 +105,10 @@ function vu(){if(!stream)return;const an=ac.createAnalyser();an.fftSize=256;ac.c
 // ---- 連線 ----
 function wire(c){conn=c;c.on('data',d=>{if(d&&typeof d.ptt=='boolean')setRx(d.ptt)});c.on('open',()=>{status('頻道暢通','ok');$('ptt').disabled=false;$('who').textContent='已接上'+(role=='hq'?'外勤':'總部')});
  c.on('close',lost);c.on('error',lost)}
-function wireCall(k){call=k;k.on('stream',rs=>playRemote(rs));k.on('close',lost)}
+function wireCall(k){call=k;k.on('stream',rs=>{if(call===k)playRemote(rs)});k.on('close',()=>{if(call===k)lost()})}
 function lost(){if(!conn&&!call)return;conn=null;call=null;rxOn=false;pttR=false;if(rxGain)rxGain.gain.value=0;if(noiseG)noiseG.gain.value=0;$('ptt').disabled=true;status('對方離線，等待重新連線……','');$('who').textContent='';dial()}
 function dial(){clearTimeout(retry);if(role!='fd'||conn)return;const c=peer.connect(themId,{reliable:true});wire(c);const k=peer.call(themId,stream);if(k)wireCall(k);
- retry=setTimeout(()=>{if(!conn||!conn.open){try{c.close()}catch(e){}conn=null;call=null;dial()}},5000)}
+ retry=setTimeout(()=>{if(!conn||!conn.open){try{c.close()}catch(e){}try{k&&k.close()}catch(e){}conn=null;call=null;dial()}},5000)}
 async function start(){$('m').textContent='';const s=CH?'':norm($('sn').value);const h=CH?CH+'00000000':(await sha(SALT+s)).slice(0,24);
  if(!CH&&!H.includes(h)){$('m').textContent='序號不正確，請再確認一次（字母 O 和數字 0、I 和 1 不會出現）。';return}
  ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
@@ -119,7 +120,7 @@ async function start(){$('m').textContent='';const s=CH?'':norm($('sn').value);c
  peer=new Peer(meId,{debug:1});
  peer.on('open',()=>{status(role=='hq'?'等待外勤接上……':'呼叫總部中……','');dial()});
  peer.on('connection',c=>{wire(c)});
- peer.on('call',k=>{k.answer(stream);wireCall(k)});
+ peer.on('call',k=>{if(call&&call!==k){try{call.close()}catch(e){}}k.answer(stream);wireCall(k)});
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
  peer.on('error',e=>{if(e.type=='unavailable-id'){status('這個序號的'+(role=='hq'?'總部':'外勤')+'已經有人在用了。','');$('who').textContent='兩隊要各選不同的身分。'}
   else if(e.type=='peer-unavailable'){}else if(e.type=='network'||e.type=='server-error'||e.type=='socket-error'){status('連不上配對伺服器，請檢查網路。','')}})}
