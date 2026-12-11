@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>海風電台・對講機</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#16130f;color:#e8dcc0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none}
+.w{max-width:480px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:2px}.sub{color:#a99b7f;font-size:13px;margin:0 0 16px}
+.card{background:#231e17;border:1px solid #4a3f2e;border-radius:10px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;color:#b8a888;margin:0 0 6px}
+input{width:100%;font:700 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;text-transform:uppercase;padding:10px 12px;border-radius:6px;border:1px solid #6b5a43;background:#0f0d0a;color:#f3e7c8}
+.roles{display:flex;gap:10px;margin-top:12px}.roles button{flex:1;padding:14px 8px;border-radius:8px;border:2px solid transparent;font-size:16px;font-weight:700;color:#fff;cursor:pointer}
+.hq{background:#1d4f91}.fd{background:#a3261c}.roles button.sel{border-color:#ffd36a;box-shadow:0 0 0 2px #ffd36a55}
+.go{width:100%;margin-top:12px;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:8px;background:#c9a24a;color:#1a140c}
+.go:disabled{opacity:.4}
+.msg{min-height:20px;font-size:14px;margin-top:10px;color:#ffb4a2}
+.radio{display:none}
+.panel{background:linear-gradient(#3b342a,#2a241c);border:2px solid #5a4c38;border-radius:14px;padding:16px;text-align:center}
+.lcd{background:#9fb58a;color:#1d2a14;font:700 15px ui-monospace,monospace;border-radius:6px;padding:10px;margin-bottom:14px;box-shadow:inset 0 2px 6px #0006;text-align:left;line-height:1.6}
+.lamp{display:inline-block;width:12px;height:12px;border-radius:50%;background:#333;vertical-align:-1px;margin-right:6px}
+.lamp.ok{background:#62d36b;box-shadow:0 0 8px #62d36b}.lamp.rx{background:#ffbf3a;box-shadow:0 0 10px #ffbf3a}.lamp.tx{background:#ff4b3a;box-shadow:0 0 10px #ff4b3a}
+.ptt{width:210px;height:210px;border-radius:50%;border:6px solid #1a1510;background:radial-gradient(circle at 40% 35%,#d24a3c,#7d1d14);color:#fff;font:900 24px/1.25 sans-serif;letter-spacing:2px;box-shadow:0 8px 0 #0008,inset 0 -6px 12px #0006;touch-action:none;margin:6px auto 10px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ptt small{font-size:13px;font-weight:400;letter-spacing:0;opacity:.85;margin-top:4px}
+.ptt.on{transform:translateY(5px);box-shadow:0 3px 0 #0008,inset 0 -2px 8px #0006;background:radial-gradient(circle at 40% 35%,#ff6a55,#a3261c)}
+.ptt:disabled{filter:grayscale(1);opacity:.5}
+.vu{height:8px;background:#0f0d0a;border-radius:4px;overflow:hidden;margin:4px 0 12px}.vu i{display:block;height:100%;width:0;background:linear-gradient(90deg,#62d36b,#ffbf3a,#ff4b3a)}
+.small{font-size:12px;color:#998b70;line-height:1.6}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.row button{background:#3a3128;color:#cbbfa8;border:1px solid #6b5a43;border-radius:6px;padding:8px 12px;font-size:13px}
+</style></head><body><div class="w">
+<h1>海風電台・對講機</h1><p class="sub">兩隊各用一支手機，輸入同一組遊戲序號，就會接上同一個頻道。</p>
+
+<div id="setup">
+<div class="card"><label for="sn">遊戲序號（盒子內側）</label><input id="sn" placeholder="HF-XXXX-XXXX" autocomplete="off" maxlength="14">
+<div class="roles"><button class="hq" id="bHQ" onclick="pick('hq')">總部</button><button class="fd" id="bFD" onclick="pick('fd')">外勤（播音室）</button></div>
+<button class="go" id="go" onclick="start()" disabled>開機連線</button><div class="msg" id="m"></div></div>
+<p class="small">第一次使用會詢問麥克風權限，請按「允許」。<br>建議兩隊分開房間，或戴耳機，避免回音。</p>
+</div>
+
+<div class="radio" id="radio"><div class="panel">
+<div class="lcd"><div><span class="lamp" id="lp"></span><span id="st">連線中……</span></div><div id="ch">CH --</div></div>
+<button class="ptt" id="ptt" disabled>按住<br>發話<small>放開＝結束</small></button>
+<div class="vu"><i id="vu"></i></div>
+<div class="row"><span class="small" id="who"></span><button onclick="location.reload()">關機</button></div>
+</div>
+<p class="small" style="margin-top:12px">對方說話時燈會變黃，這時候按不下去（無線電一次只能一個人講）。講完要放開按鈕，對方才能回話。<br>習慣用語：「呼叫總部，呼叫總部，請回答。」講完說「完畢」。</p>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const H=["cd54a9192ebf8fdfd9bfa14f", "12587a6c2ff61b27b008183f", "44f3adc37aebb4d03c222558", "6d052e5b442f7bee93bb2c14", "4428451ed820c3935e78e28f", "f4a9b4fe4fca3b9ebd7df1a0", "2cde35c58e81718e8612da06", "43672dbca4f11b3b91d1b43c", "72cdb0449b5cf508561346a6", "814587c113ed1c0e4ca57e51"], SALT='haifeng-1987-';
+let role=null,peer=null,conn=null,call=null,stream=null,ac=null,txOn=false,rxOn=false,retry=null,meId='',themId='',rxGain=null,noiseG=null;
+const $=id=>document.getElementById(id);
+const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pick(r){role=r;$('bHQ').classList.toggle('sel',r=='hq');$('bFD').classList.toggle('sel',r=='fd');chk()}
+$('sn').addEventListener('input',e=>{let v=norm(e.target.value);if(v.startsWith('HF'))v=v.slice(2);v=v.slice(0,8);e.target.value='HF-'+v.slice(0,4)+(v.length>4?'-'+v.slice(4):'');chk()});
+const CH=(location.hash.match(/ch=([0-9a-f]{16})/)||[])[1];if(CH){document.querySelector('#setup .card label').style.display='none';$('sn').style.display='none';document.querySelector('.sub').textContent='已用遊戲序號開好頻道。選你的隊伍，按「開機連線」。'}
+function chk(){$('go').disabled=!(role&&(CH||norm($('sn').value).length==10))}
+function status(t,c){$('st').textContent=t;$('lp').className='lamp'+(c?' '+c:'')}
+// ---- 音效 ----
+function click(){if(!ac)return;const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.04,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length/6));const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=.5;s.connect(g);g.connect(ac.destination);s.start(t)}
+function beep(){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1250;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.setValueAtTime(.18,t+.17);g.gain.linearRampToValueAtTime(0,t+.2);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.22)}
+function makeNoise(){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=.7;noiseG=ac.createGain();noiseG.gain.value=0;s.connect(f);f.connect(noiseG);noiseG.connect(ac.destination);s.start()}
+function setRx(on){rxOn=on;if(noiseG)noiseG.gain.setTargetAtTime(on?.05:0,ac.currentTime,.02);if(rxGain)rxGain.gain.setTargetAtTime(on?1:0,ac.currentTime,.02);
+ if(on){click();status('對方發話中……','rx');$('ptt').disabled=true}else{beep();status('頻道暢通','ok');$('ptt').disabled=!conn}}
+// ---- 收音：無線電濾波 ----
+function playRemote(rs){const a=new Audio();a.srcObject=rs;a.muted=true;a.play().catch(()=>{});
+ const src=ac.createMediaStreamSource(rs),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),ws=ac.createWaveShaper();hp.type='highpass';hp.frequency.value=350;lp.type='lowpass';lp.frequency.value=3000;
+ const k=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;k[i]=Math.tanh(2.2*x)}ws.curve=k;rxGain=ac.createGain();rxGain.gain.value=0;
+ src.connect(hp);hp.connect(lp);lp.connect(ws);ws.connect(rxGain);rxGain.connect(ac.destination)}
+// ---- 發話 ----
+function tx(on){if(!conn||!stream||(on&&rxOn)||on===txOn)return;txOn=on;stream.getAudioTracks().forEach(t=>t.enabled=on);$('ptt').classList.toggle('on',on);
+ try{conn.send({ptt:on})}catch(e){}if(on){click();status('發話中……放開＝結束','tx')}else{beep();status('頻道暢通','ok')}}
+const P=$('ptt');['pointerdown'].forEach(e=>P.addEventListener(e,ev=>{ev.preventDefault();P.setPointerCapture&&P.setPointerCapture(ev.pointerId);tx(true)}));
+['pointerup','pointercancel','lostpointercapture'].forEach(e=>P.addEventListener(e,()=>tx(false)));
+document.addEventListener('keydown',e=>{if(e.code=='Space'&&!e.repeat){e.preventDefault();tx(true)}});document.addEventListener('keyup',e=>{if(e.code=='Space')tx(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tx(false)});
+function vu(){if(!stream)return;const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);const d=new Uint8Array(an.frequencyBinCount);
+ (function f(){an.getByteTimeDomainData(d);let m=0;for(const x of d)m=Math.max(m,Math.abs(x-128));$('vu').style.width=(txOn?Math.min(100,m*1.6):0)+'%';requestAnimationFrame(f)})()}
+// ---- 連線 ----
+function wire(c){conn=c;c.on('data',d=>{if(d&&typeof d.ptt=='boolean')setRx(d.ptt)});c.on('open',()=>{status('頻道暢通','ok');$('ptt').disabled=false;$('who').textContent='已接上'+(role=='hq'?'外勤':'總部')});
+ c.on('close',lost);c.on('error',lost)}
+function wireCall(k){call=k;k.on('stream',rs=>playRemote(rs));k.on('close',lost)}
+function lost(){if(!conn&&!call)return;conn=null;call=null;rxOn=false;if(rxGain)rxGain.gain.value=0;if(noiseG)noiseG.gain.value=0;$('ptt').disabled=true;status('對方離線，等待重新連線……','');$('who').textContent='';dial()}
+function dial(){clearTimeout(retry);if(role!='fd'||conn)return;const c=peer.connect(themId,{reliable:true});wire(c);const k=peer.call(themId,stream);if(k)wireCall(k);
+ retry=setTimeout(()=>{if(!conn||!conn.open){try{c.close()}catch(e){}conn=null;call=null;dial()}},5000)}
+async function start(){$('m').textContent='';const s=CH?'':norm($('sn').value);const h=CH?CH+'00000000':(await sha(SALT+s)).slice(0,24);
+ if(!CH&&!H.includes(h)){$('m').textContent='序號不正確，請再確認一次（字母 O 和數字 0、I 和 1 不會出現）。';return}
+ ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){$('m').textContent='拿不到麥克風：請在瀏覽器設定裡允許這個網站使用麥克風。';return}
+ stream.getAudioTracks().forEach(t=>t.enabled=false);makeNoise();vu();
+ const room='hfradio-'+h.slice(0,16);meId=room+'-'+role;themId=room+'-'+(role=='hq'?'fd':'hq');
+ $('setup').style.display='none';$('radio').style.display='block';$('ch').textContent='CH '+(CH?CH.slice(0,4).toUpperCase():s.slice(2,6)+'-'+s.slice(6))+'　'+(role=='hq'?'總部':'外勤');status('開機中……','');
+ if(typeof Peer=='undefined'){status('連線元件載入失敗：請確認手機有網路，再重新整理。','');return}
+ peer=new Peer(meId,{debug:1});
+ peer.on('open',()=>{status(role=='hq'?'等待外勤接上……':'呼叫總部中……','');dial()});
+ peer.on('connection',c=>{wire(c)});
+ peer.on('call',k=>{k.answer(stream);wireCall(k)});
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+ peer.on('error',e=>{if(e.type=='unavailable-id'){status('這個序號的'+(role=='hq'?'總部':'外勤')+'已經有人在用了。','');$('who').textContent='兩隊要各選不同的身分。'}
+  else if(e.type=='peer-unavailable'){}else if(e.type=='network'||e.type=='server-error'||e.type=='socket-error'){status('連不上配對伺服器，請檢查網路。','')}})}
+</script></body></html>

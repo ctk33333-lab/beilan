@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>海風電台・音頻無線電機（副）</title>
+<style>body{margin:0;background:#120f0b;color:#e8dcc2;font-family:"Noto Sans TC","PingFang TC",sans-serif}.w{max-width:760px;margin:0 auto;padding:18px}
+.radio{background:linear-gradient(#5a3d22,#3b2716);border-radius:18px;padding:18px;box-shadow:0 10px 30px #000,inset 0 2px 0 #8a6a45}
+.dial{background:#efe2bb;border-radius:8px;padding:10px 12px;color:#2a1d10;position:relative;height:70px;overflow:hidden}
+.scale{display:flex;justify-content:space-between;font:12px monospace;margin-top:4px}.tick{position:absolute;bottom:6px;left:0;right:0;height:18px;background:repeating-linear-gradient(90deg,#2a1d10 0 1px,transparent 1px 10px)}
+.needle{position:absolute;top:4px;bottom:4px;width:2px;background:#b3241c}.fq{text-align:center;font:700 34px monospace;color:#f7d98a;margin:12px 0;text-shadow:0 0 10px #f7a}
+input[type=range]{width:100%}.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;padding:12px;font-size:16px;background:#2a1d10;color:#f3e3c0;border:1px solid #7a5a35;border-radius:6px}
+.sig{height:10px;background:#2a1d10;border-radius:5px;margin-top:10px;overflow:hidden}.sig div{height:100%;width:0;background:#7fd36b;transition:width .2s}
+.log{margin-top:16px;font-size:13px;color:#b8a888;line-height:1.7}.q{margin-top:20px;border:1px solid #5a4a35;padding:14px}
+.q input{width:100%;box-sizing:border-box;font-size:18px;padding:10px;background:#1d1812;color:#fff;border:1px solid #6a5a45;font-family:inherit}.q button{margin-top:8px;width:100%;padding:12px;font-size:17px;background:#8a2a1a;color:#fff;border:0}
+.lay{display:none;margin-top:18px;border:1px solid #5a4a35;padding:14px;line-height:1.85}.hd{font-family:"Noto Serif TC",serif;color:#f3e3c0}.nt{font-size:13px;color:#c9a}#o{display:none;margin-top:20px;border-top:1px solid #444;padding-top:14px;line-height:1.9}#m{color:#d9a;min-height:1.4em;margin-top:6px}
+body{background:#140d08 radial-gradient(ellipse at 50% 0,#3a2615 0,#140d08 70%);color:#ead9b4;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.w>p:first-child{background:#e8d9b0 linear-gradient(180deg,rgba(120,80,30,.08),rgba(120,80,30,.18));color:#3b2a16!important;padding:14px 16px;border-radius:2px;box-shadow:0 4px 14px rgba(0,0,0,.6);transform:rotate(-.6deg);line-height:1.8;font-size:14px!important}
+.w>p:first-child b{color:#7a2418}
+#pc{background:linear-gradient(#4a3620,#2c1f12);border:1px solid #a8874f;border-radius:4px;box-shadow:inset 0 1px 0 #c9a56a,0 3px 10px #000;color:#f1e2bf}
+#pc small{color:#c9b48a!important}
+.stage{position:relative;container-type:inline-size;border-radius:6px;overflow:hidden;box-shadow:0 12px 34px #000;margin:6px 0 4px}
+.stage img{display:block;width:100%;height:auto}
+.stage .glow{position:absolute;left:35.45%;top:34.15%;width:56.18%;height:15.61%;border-radius:4px;background:radial-gradient(ellipse at 50% 60%,rgba(255,196,90,.75),rgba(255,160,60,.25) 60%,transparent 80%);mix-blend-mode:screen;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.stage.on .glow{opacity:1;animation:fl 6s infinite}
+@keyframes fl{0%,100%{filter:brightness(1)}47%{filter:brightness(1)}48%{filter:brightness(.8)}49%{filter:brightness(1.05)}}
+.stage .needle{position:absolute;top:35.1%;height:14.4%;width:.7%;margin-left:-.35%;background:linear-gradient(90deg,#7d140c,#d0362a,#7d140c);box-shadow:0 0 2px rgba(0,0,0,.6);transition:left .15s;pointer-events:none}
+.stage .fq{position:absolute;left:64.55%;top:55.85%;transform:translate(-50%,-50%);margin:0;font:700 5.4cqw "Courier New",monospace;letter-spacing:.12em;color:#6d5530;text-shadow:none;white-space:nowrap;pointer-events:none}
+.stage.on .fq{color:#ffd27a;text-shadow:0 0 6px #ff9d2e,0 0 14px rgba(255,140,40,.6)}
+.stage .fqbox{position:absolute;left:64.55%;top:55.85%;width:34%;height:8%;transform:translate(-50%,-50%);border-radius:4px;background:linear-gradient(#0e0a06,#1b140c);border:1px solid #6b5533;box-shadow:inset 0 2px 6px #000,0 1px 0 rgba(255,220,160,.15);pointer-events:none}
+.stage.on .fqbox{background:linear-gradient(#1c1208,#2a1a0a)}
+.stage .eye{position:absolute;left:86.4%;top:55.85%;width:4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#0d140c 30%,#1d2a19 70%);border:2px solid #7d6a48;box-shadow:inset 0 0 4px #000;overflow:hidden}
+.stage .eye div.fl{background:radial-gradient(circle,#fff 0,#e6ffc8 35%,#8cff6a 70%)!important;box-shadow:0 0 12px #b6ff8a}
+.stage .eye div{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#d7ffb0 0,#6fe05a 40%,rgba(60,180,60,.2) 75%);opacity:0;transition:opacity .2s}
+#r{position:absolute;left:36.55%;top:65.5%;width:53%;height:6%;transform:translateY(-50%);margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+#r::-webkit-slider-runnable-track{background:transparent;height:100%}
+#r::-moz-range-track{background:transparent}
+#r::-webkit-slider-thumb{-webkit-appearance:none;width:6.6cqw;height:3.2cqw;margin-top:0;border-radius:1.6cqw;background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 1px,transparent 1px 4px),linear-gradient(#e9d8ae,#b89a64);border:1px solid #5a4422;box-shadow:0 2px 3px rgba(0,0,0,.6)}
+#r::-moz-range-thumb{width:6.6cqw;height:3.2cqw;border-radius:1.6cqw;background:linear-gradient(#e9d8ae,#b89a64);border:1px solid #5a4422}
+.kb{position:absolute;width:8.8%;aspect-ratio:1;transform:translate(-50%,-50%);margin:0!important;padding:0!important;border:0!important;border-radius:50%;background:transparent!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kb:active{filter:brightness(1.2)}.kb:focus-visible{outline:2px solid #ffd27a}
+.kb i{position:absolute;inset:14%;border-radius:50%;transition:transform .2s}
+.kb i::after{content:"";position:absolute;left:46%;top:4%;width:8%;height:26%;border-radius:2px;background:rgba(245,235,212,.75);box-shadow:0 0 2px #000}
+#pw.on i{}
+.log{font-family:"Courier New",monospace;color:#d8b979;font-size:13px;letter-spacing:.04em;margin-top:10px}
+.q,.st{background:#21170e;border:1px solid #6b4f2e;border-left:3px solid #a8874f;border-radius:3px;padding:14px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.st .q{border:0;box-shadow:none;padding:0;background:none}
+input{background:#f1e6c8!important;color:#2b1d10!important;border:1px solid #8a6a3e!important;font-family:"Courier New","Noto Serif TC",monospace!important;margin-top:8px}
+button{background:#7a2418!important;color:#f6ead0!important;border:1px solid #3a0f08!important;letter-spacing:.2em;font-family:"Noto Serif TC",serif;border-radius:3px}
+.out{border-top:1px dashed #6b4f2e;padding-top:12px;line-height:1.9}
+.m,#pm{color:#e0a37a}
+</style></head><body><div class="w">
+<p style="color:#b8a888;font-size:13px"><b style="color:#e8dcc0;font-size:16px">音頻無線電機（副）・播音室</b><br>播音室裡的副機，跟總部的主機連在一起。<b>副機收不到主頻道</b>，只收得到工程用的頻道；旁邊接著播音室那台錄音機。<br>先跟主機連線：<b>輸入主頻道的頻率（四位數字，跟總部的主機自檢一樣）</b>，再按「開機」、轉動旋鈕找頻率。<br>（訊號會一直重複播放；嗶聲響的時候，右邊的綠色訊號燈也會跟著閃，可以看燈記錄。）</p>
+<div class="q" id="pc" style="margin-bottom:14px"><b>跟主機連線</b><br><small style="color:#998">（四位數字；連線失敗不扣分）</small><input id="pcode" inputmode="numeric"><button onclick="chk()">自檢</button><div id="pm" class="m"></div></div>
+<div class="stage" id="stage"><img src="face.jpg" alt="音頻無線電機（副）">
+<div class="glow"></div><div class="fqbox"></div><div class="needle" id="nd"></div><div class="fq" id="fq">FM --.-</div>
+<div class="eye" title="訊號"><div id="sg"></div></div>
+<input type="range" id="r" min="875" max="1080" step="1" value="875" aria-label="調頻">
+<button class="kb" id="kL" style="left:43%;top:81.95%" onclick="step(-1)" aria-label="往下 0.1"><i></i></button>
+<button class="kb" id="pw" style="left:63.64%;top:81.95%" onclick="power()" aria-label="開機"><i></i></button>
+<button class="kb" id="kR" style="left:83.45%;top:81.71%" onclick="step(1)" aria-label="往上 0.1"><i></i></button>
+</div>
+<div class="log" id="lg">訊號：無</div>
+<div class="q" style="margin-top:18px"><b>播音室的錄音機</b><br><small style="color:#998">裡面那卷錄音帶的計數器停在 042（每天凌晨一點整歸零，一分鐘跳一號）。要從哪裡開始聽？輸入計數器號碼（三位數），按「倒帶」。</small><input id="ct" inputmode="numeric"><button onclick="rew()">倒帶</button><div id="cm" class="m"></div>
+<div id="cbox" style="display:none;margin-top:10px"><p style="color:#b8a888">（計數器 037。錄音帶上是她的聲音——比外接錄音設備裡那段多出來的、真正的最後一段。）</p>
+<p>「這裡是海風電台，現在時間，凌晨一點三十七分。<br>……對不起，節目已經結束了，我還得再說幾句。<br><br>總部，聽到請回答。燈塔沒有亮，從播音室的窗戶看出去，整片都是黑的。月光底下，海上有一艘船，沒有開燈，一直往漁港那邊開。<br>總部？<br>……你說你今天會一直在的。<br>算了。我知道你在哪裡。我自己去燈塔找你。<br>如果有人聽到這段，跟我妹說，我明天早上就回去。」</p>
+<p>她說話的時候，底下一直有很輕、很規律的敲擊聲，像她用指甲在敲麥克風。<b>她嘴上只說「往漁港那邊開」，船到底在哪裡，她用敲的。</b></p>
+<p><button onclick="mzPlay()">▶ 播放敲擊聲</button> <button onclick="mzLamp()">💡 聽不到？改看訊號燈</button></p><div id="mzl" style="width:46px;height:46px;border-radius:50%;background:#222;border:2px solid #555;margin:6px 0;display:none"></div>
+<p style="color:#b8a888;font-size:13px">把敲出來的英文字告訴總部，讓總部輸入主機。</p></div></div></div><script>
+
+const r=document.getElementById('r');let ctx,noise,ng,on=false,cur=null,timer=null;
+const MORSE={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--.."};
+const ST={886:"num",913:"m:SOS",999:"box",1037:"weak",1057:"weak",1035:"weak"};
+let ok=false;try{ok=localStorage.getItem('hf_rx')==='1'}catch(e){}
+if(ok)setTimeout(()=>{document.getElementById('pm').textContent='連線成功。可以開機了。'},0);
+async function chk(){const v=document.getElementById('pcode').value.replace(/\s/g,'');const d=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pw|'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('');if(d==='33775cecfd01acc72ecd025fc0551ebf71f5342b2f37743048440e31a680aac3'){ok=true;try{localStorage.setItem('hf_rx','1')}catch(e){}document.getElementById('pm').textContent='連線成功。可以開機了。'}else document.getElementById('pm').textContent='連線失敗：頻率不對。先問總部，模組都修好了嗎？'}
+function power(){if(!ok){document.getElementById('pm').textContent='副機沒有反應——先跟主機連線。';return}if(!ctx){ctx=new (window.AudioContext||webkitAudioContext)();const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+noise=ctx.createBufferSource();noise.buffer=b;noise.loop=true;ng=ctx.createGain();ng.gain.value=0;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;noise.connect(f);f.connect(ng);ng.connect(ctx.destination);noise.start()}
+if(ctx.state==='suspended')ctx.resume();on=!on;if(!on){hush();cur=null}document.getElementById('stage').classList.toggle('on',on);rot('pw',on?70:0,true);upd()}
+const RT={};function rot(id,a,abs){RT[id]=abs?a:(RT[id]||0)+a;document.querySelector('#'+id+' i').style.transform='rotate('+RT[id]+'deg)'}
+function step(d){r.value=+r.value+d;rot(d<0?'kL':'kR',d*18);upd()}r.oninput=upd;
+function beep(t,dur,f){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f||700;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.setValueAtTime(.35,t+dur-.01);g.gain.linearRampToValueAtTime(0,t+dur);if(!mg){mg=ctx.createGain();mg.connect(ctx.destination)}o.connect(g);g.connect(mg);o.start(t);o.stop(t+dur+.02);const dl=(t-ctx.currentTime)*1000,sg=document.getElementById('sg');FT.push(setTimeout(()=>sg.classList.add('fl'),dl));FT.push(setTimeout(()=>sg.classList.remove('fl'),dl+dur*1000))}
+let mg=null,FT=[];function hush(){clearTimeout(timer);FT.forEach(clearTimeout);FT=[];document.getElementById('sg').classList.remove('fl');if(mg){try{mg.gain.setValueAtTime(0,ctx.currentTime);mg.disconnect()}catch(e){}mg=null}}
+function morse(txt){const u=.13;let t=ctx.currentTime+.4;for(const ch of txt){if(ch==' '){t+=1.5;continue}for(const s of MORSE[ch]){beep(t,s=='.'?u:u*4);t+=(s=='.'?u:u*4)+u*1.3}t+=1.1}return t-ctx.currentTime}
+function box(){const N=[659,622,659,622,659,494,587,523,440];let t=ctx.currentTime+.3;for(let k=N.length-1;k>=0;k--){beep(t,.28,N[k]*1.5);t+=.36}return t-ctx.currentTime}
+function nums(){let t=ctx.currentTime+.3;beep(t,2.0,330);t+=3.2;[[3,5],[1,8],[6,2],[4,7]].forEach(p=>{p.forEach((n,j)=>{for(let i=0;i<n;i++){beep(t,.2,1200);t+=.55}t+=j?0:1.6});t+=3.5});return t-ctx.currentTime}
+function loop(k){if(!on||cur!==k)return;const s=ST[k];if(s=='hq'||s=='weak')return;let L=s=='box'?box():s=='num'?nums():morse(s.slice(2));timer=setTimeout(()=>loop(k),(L+6)*1000)}
+function upd(){const v=+r.value;document.getElementById('fq').textContent=on?'FM '+(v/10).toFixed(1):'FM --.-';document.getElementById('nd').style.left=((426.8+(v-875)/205*540.2)/1100*100)+'%';
+if(!ctx)return;let best=null,dist=99;for(const k in ST){const d=Math.abs(v-k);if(d<dist){dist=d;best=+k}}
+const sig=on?Math.max(0,1-dist/4):0;document.getElementById('sg').style.opacity=sig;ng.gain.value=on?(dist===0&&ST[best]!='weak'?0.03:0.25):0;
+const lg=document.getElementById('lg');if(on&&dist===0){if(cur!==best){hush();cur=best;loop(best)}lg.textContent=ST[best]=='hq'?'測試台：這個頻道只送到播音室的副機，主機這裡聽不到。':ST[best]=='weak'?'主頻道：副機只收得到工程頻道，收不到主頻道。':'訊號：清楚　（會一直重複播放）'}else{if(cur!==null)hush();cur=null;lg.textContent=on?(sig>0?'訊號：微弱……再轉一點':'訊號：無'):'電源：關'}}
+upd();
+function rew(){const v=document.getElementById('ct').value.replace(/\s/g,'');const m=document.getElementById('cm'),b=document.getElementById('cbox');b.style.display='none';
+const W={'042':'錄音帶在這裡停下來的。後面是空白。','42':'錄音帶在這裡停下來的。後面是空白。','036':'是結尾音樂〈給愛麗絲〉的最後幾個小節。','36':'是結尾音樂〈給愛麗絲〉的最後幾個小節。','047':'錄音帶已經停在 042，後面是空白——要往回倒。','47':'錄音帶已經停在 042，後面是空白——要往回倒。','000':'太前面了，是當晚九點剛開播的節目。','0':'太前面了，是當晚九點剛開播的節目。'};
+if(v==='037'||v==='37'){m.textContent='倒帶完成。';b.style.display='block';return}
+const n=parseInt(v,10);let t='';if(isNaN(n))t='請輸入三位數。';else if(n<27)t='這裡是更早的節目。';else if(n<30)t='這裡在放結尾音樂：〈給愛麗絲〉。';else if(n==30)t='她在收播：「這裡是海風電台，現在時間，凌晨一點三十分。今天的節目到這裡結束……晚安。」';else if(n<37)t='沒有人說話，只有播音室裡細細的雜音。';else if(n<42)t='是她的聲音，可是在講到一半的地方——要從她開口的地方聽起。';else if(n==42)t='錄音帶在這裡停下來的。後面是空白。';else t='後面是空白。';m.textContent=(W[v]&&n>=42?W[v]:t)+'（不扣分）'}
+(function(){const M={A:'.-',F:'..-.',H:'....',L:'.-..'};const W='HALF';const U=130;
+function seq(){const o=[];for(const c of W){for(const s of M[c]){o.push([1,s=='.'?1:4]);o.push([0,1.3])}o.push([0,8.5])}return o}
+let busy=false;
+window.mzPlay=function(){if(busy)return;busy=true;const ac=new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime+.2;
+ for(let r=0;r<3;r++){for(const [on,d] of seq()){if(on){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=520;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d*U/1000)}t+=d*U/1000}t+=3}
+ setTimeout(()=>{busy=false},(t-ac.currentTime)*1000)};
+window.mzLamp=function(){if(busy)return;busy=true;const l=document.getElementById('mzl');l.style.display='block';const q=[];for(let r=0;r<3;r++){q.push(...seq());q.push([0,23])}
+ let i=0;(function step(){if(i>=q.length){l.style.background='#222';busy=false;return}const [on,d]=q[i++];l.style.background=on?'#ffe9a8':'#222';l.style.boxShadow=on?'0 0 18px #ffd36a':'none';setTimeout(step,d*U*2.2)})()};
+})();</script><p style="text-align:center;margin:30px 0 40px"><button onclick="if(confirm('確定要重新開始？連線會清掉。')){try{localStorage.removeItem('hf_rx')}catch(e){}location.reload()}" style="background:#3a3128;color:#cbbfa8;border:1px solid #6b5a43;padding:8px 16px;font-size:14px">↺ 重新開始</button></p></body></html>

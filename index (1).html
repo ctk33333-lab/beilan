@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16130f"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="解謎工作室">
+<title>解謎工作室</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#16130f;color:#e8dcc0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.w{max-width:560px;margin:0 auto;padding:16px 16px 90px}
+h1{font-size:24px;letter-spacing:3px;margin:8px 0 2px}h2{font-size:20px;margin:6px 0}.sub{color:#a99b7f;font-size:13px;margin:0 0 14px}
+.card{background:#231e17;border:1px solid #4a3f2e;border-radius:10px;padding:14px;margin-bottom:12px}
+input{width:100%;font:700 20px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;text-transform:uppercase;padding:10px 12px;border-radius:6px;border:1px solid #6b5a43;background:#0f0d0a;color:#f3e7c8}
+input.t{font:16px sans-serif;letter-spacing:0;text-transform:none}
+button{font-family:inherit}.btn{display:block;width:100%;padding:13px;margin-top:10px;font-size:16px;font-weight:700;border:0;border-radius:8px;background:#c9a24a;color:#1a140c}
+.btn.g{background:#3a3128;color:#e8dcc0;border:1px solid #6b5a43}.btn.r{background:#8e2a1f;color:#fff}
+.msg{min-height:18px;font-size:14px;color:#ffb4a2;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:#2c251c;border:1px solid #5a4c38;border-radius:10px;padding:14px 10px;text-align:center;font-size:15px;font-weight:700;color:#f0e4c8;min-height:86px}
+.tile small{display:block;font-weight:400;font-size:12px;color:#a99b7f;margin-top:4px}
+.big{font:800 34px ui-monospace,monospace;text-align:center;letter-spacing:2px}.small{font-size:12px;color:#998b70;line-height:1.6}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:#5a4c38;margin-left:6px;vertical-align:2px}.tag.gm{background:#7a2a8f}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid #3a3128;text-align:left}th{color:#b8a888;font-weight:400;font-size:12px}
+.frame{position:fixed;inset:0;background:#16130f;display:none;flex-direction:column;z-index:10}.frame .bar{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#231e17;border-bottom:1px solid #4a3f2e}
+.frame .bar button{background:#3a3128;color:#e8dcc0;border:1px solid #6b5a43;border-radius:6px;padding:7px 12px;font-size:14px}.frame iframe{flex:1;border:0;width:100%;background:#fff}
+.tabs{display:flex;gap:6px;margin:4px 0 10px}.tabs button{flex:1;padding:8px;border-radius:6px;border:1px solid #5a4c38;background:#2c251c;color:#cbbfa8}.tabs button.on{background:#c9a24a;color:#1a140c;font-weight:700}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+details{margin:6px 0}summary{cursor:pointer;color:#e8c77a}
+</style></head><body>
+<div class="w">
+<div id="home">
+ <h1>解謎工作室</h1><p class="sub">桌上解謎專用 App・試作版</p>
+ <div class="card"><b>輸入遊戲序號</b><p class="small" style="margin:4px 0 8px">序號在遊戲盒內側。輸入後才能使用這款遊戲的工具，破關成績會登上排行榜。</p>
+ <input id="sn" placeholder="XX-XXXX-XXXX" autocomplete="off" maxlength="12"><button class="btn" onclick="enter()">開始</button><div class="msg" id="m"></div></div>
+ <button class="btn g" onclick="showBoard()">🏆 排行榜</button>
+ <p class="small" style="margin-top:18px">手機加到主畫面：iPhone 用 Safari 按「分享 → 加入主畫面」；Android 用 Chrome 按「⋮ → 加到主畫面」。</p>
+</div>
+<div id="gmpick" style="display:none"><h2>GM 模式 <span class="tag gm">GM</span></h2><p class="sub">選一款要帶的遊戲。GM 的成績不會上排行榜，可以無限次重開。</p><div id="gml"></div><button class="btn g" onclick="logout()">登出</button></div>
+<div id="game" style="display:none">
+ <div class="row" style="align-items:flex-start"><div><h2 id="gt"></h2><p class="sub" id="gs"></p></div><div style="flex:0 0 auto;text-align:right"><span id="badge" class="tag"></span></div></div>
+ <div class="card"><div class="small">遊戲時間（跟著錦囊的「開始計時」）</div><div class="big" id="clk">--:--:--</div><div class="small" id="cs"></div></div>
+ <div class="grid" id="tl"></div>
+ <div class="card" id="gmbox" style="display:none;margin-top:12px;border-color:#7a2a8f"><b>GM 工具</b>
+  <button class="btn r" onclick="gmReset()">↺ 重開這款遊戲（清除計時、錦囊、網頁進度）</button>
+  <details><summary>看全部答案與解法</summary><div id="keys" class="small" style="color:#e8dcc0"></div></details></div>
+ <button class="btn g" onclick="logout()" style="margin-top:12px">登出／換序號</button>
+</div>
+<div id="finish" style="display:none"><h2>破關結算</h2>
+ <div class="card"><div class="small">遊戲時間</div><div class="big" id="ft"></div>
+ <div class="small" style="margin-top:8px">錦囊扣分（網頁自動計算）：<b id="fh"></b> 分</div>
+ <label class="small" style="display:block;margin-top:10px">網頁上答錯幾次（每次 −1）</label><input class="t" id="fw" type="number" min="0" value="0" inputmode="numeric">
+ <label class="small" style="display:block;margin-top:10px">隊名</label><input class="t" id="fn" maxlength="20" placeholder="例如：海風夜班">
+ <div class="small" style="margin-top:10px">分數：<b id="fs" style="font-size:20px"></b></div>
+ <button class="btn" onclick="submitScore()">送出成績</button><div class="msg" id="fm"></div></div>
+ <button class="btn g" onclick="show('game')">← 回遊戲</button></div>
+<div id="board" style="display:none"><h2>🏆 排行榜</h2><div class="tabs" id="bt"></div><div class="tabs" id="bp"><button class="on" onclick="bper='all';drawBoard()">全部</button><button onclick="bper='month';drawBoard()">本月</button></div>
+ <div class="card"><table><thead><tr><th>#</th><th>隊名</th><th>分數</th><th>時間</th><th>錦囊</th></tr></thead><tbody id="bb"></tbody></table><p class="small" id="bnote"></p></div>
+ <button class="btn g" onclick="back()">← 返回</button></div>
+</div>
+<div class="frame" id="fr"><div class="bar"><button onclick="closeF()">← 返回</button><b id="ftitle"></b></div><iframe id="fif" allow="microphone; autoplay"></iframe></div>
+<script>
+const C={"T": {"4ce01418d1588883323c92df": "radio", "ea5275a07f7acac2eac4d3cc": "radio", "1e3ccde547d8aa7ff969b3c8": "radio", "f1b62b28c5e3c54e316bb8b0": "radio", "a8bf9462c8a2ce9105fe252c": "radio", "23015f5de1792cedbd00488b": "radio", "2f50e13056f99b686f303272": "radio", "fe5b68cf5fbe84983ba40199": "radio", "9eb438042ae0f1ce27eb1c5f": "radio", "e33a16d369f9b04b54dcf855": "radio", "2aea27ec00b43678a3838414": "post", "f151579c9e21b743d3fd89b8": "post", "de97bc1d656a34e20aa0ad33": "post", "39cc80a55b480b3780b1b2f6": "post", "663fd63813fe93a1a1c32680": "post", "bda5488615b09ccd42a5f43c": "post", "0893c8504b1474d297aafa1d": "post", "b9219d0c80700e9ea5e22a95": "post", "3ecde33fa638f7651a1c42fd": "post", "e39f6ca9cd91e9c52f970934": "post"}, "GM": "8e51a1454c6f890c30c43899", "G": {"radio": {"name": "海風電台", "sub": "兩隊合作・2–4 人・約 90–110 分鐘", "hk": "jn3_", "hints": "hints/radio.html", "tools": [["音頻無線電機（主機／副機）", "radio/index.html", "總部選主機、外勤選副機"]], "talk": true, "key": [["序號", "5bel5L2c6K2J6IOM6Z2i77ya57i96YOo57i95oqK5pyA5b6M5LiA56K86IG95oiQ5pW45a2X4oCU4oCURSDllLjotbfkvoblg4/jgIzkuIDjgI3jgILmiYDku6XmmK8gSEYtN1EzRe+8iOS4jeaYryA3UTMx44CB5Lmf5LiN5pivIDdRM0vvvInjgILmnIDlvozkuIDnorzmmK/lrZfmr43jgIHmnInmr43pn7Mg4oaSIOe3mui3r+ebkuWJjeWFqeaineimj+WJh+S4jeaIkOeri++8jOWJquesrCAxIOaineOAgg=="], ["模組 2", "6JeN6Imy6LK857SZ55So6KGo55Sy44CC6Yyo44CB5q616JC956ym6Jmf44CB5pyI5Lqu44CBzrsg5Zub5YCL6YO95Zyo55qE5Y+q5pyJ44CM5qyEIDDjgI3jgII="], ["模組 3", "VjMg54aE5ruF77yb5pel6KqM56ysIDYg6KGM44CM5LiJ6Jmf5YKZ55So566h44CN4oaSIOWCmeeUqOeuoeS4jeeUqOeuoeOAgjIg5pSv55m85YWJ77yL6JeN5YWJIDEg77ydIDPjgII="], ["模組 4", "5Lme5ben77yd5LiD5aSV77yM6L6y5puG5LiD5pyI5Yid5LiD77yb6KiI5pW45ZmoIDA0MiDmmK/pm5nmlbjvvIzlj5bjgIzml6XjgI3ihpIgN+OAgg=="], ["外接錄音設備", "5aSW5Yuk55So5Ymv5qmf6IG9IEZNIDg4LjbvvIzll7bogbLlhanntYTkuIDlsI3vvJ3vvIjnrKzlub7ooYzvvIznrKzlub7lgIvlrZfvvInvvIznuL3pg6jnhafml6XoqozlsI3lrZfvvIzmqJnpu57kuI3nrpcg4oaSIOmbtuS4gOS4ieS4g+OAgg=="], ["結尾音樂", "5pif5pyf5YWt5pS+44CI57Wm5oSb6bqX57Wy44CJ77yb44CI5bCR5aWz55qE56WI56ax44CJ5Y+q5Zyo6YeN6KaB56+A5pel5pS+4oCU4oCU6Kit5YKZ6KOh55qE6YyE6Z+z6KKr5o+b6YGO5LqG44CC562U5qGI77ya57Wm5oSb6bqX57Wy44CC"], ["倒帶", "5YeM5pmo5LiA6bue5q246Zu244CB5LiA5YiG6ZCY5LiA6Jmf77yb5aW5IDAxOjM3IOWgseaZgiDihpIgMDM344CC5aSW5Yuk5Zyo5Ymv5qmf55qE6YyE6Z+z5qmf6Ly45YWlIDAzN++8jOaSreaUvuaVsuaTiuiBsu+8jOWwjeaRqeaWr+ihqCDihpIgSEFMRuOAgg=="], ["哪一艘船", "NiDmtazjgIExMiDnr4Ag4oaSIOi1sOWujOS4gOWNiuimgSAxNSDliIbpkJjvvJowMTozN++8izE1IOWIhuKJiDAxOjUy44CC6YeR56aP6JmfIDAxOjUy77yM5ZCD5rC05rex44CB5Ymb5aW95ru/5r2u44CC"], ["換班單", "5o+b54+t5Zau55So55qE5pivIDc2LTExLTA5IOeahOaWsOihqOagvO+8jOacgOaXqSAxMS85IOaJjeWBmuW+l+WHuuS+hiDihpIgMTEwOeOAgg=="], ["鑰匙", "5Y+w6ZW356ug5piv44CM5Y+w6ZW3IOael+OAje+8jOS4jeaYr+W3peeoi+W4q+OAgueOi+e0oOWNv+WcqOWPsOWMl+WWneWWnOmFku+8jOadjuaWh+mbhOWcqOWunOiYremZqueUoiDihpIg5ZCz5b+X5piO44CC"], ["三萬元", "5a2Y5qy+5Zau5LiK55qE5bCB5qKd5piv44CM5rW36aKo6Zu75Y+wIOmbtueUqOmHkeOAje+8jOmbtueUqOmHkeW4syAxMS84IOaUr+WHuiAzMCwwMDAg57aT5omL56ug44CM6YKm44CN4oaSIOael+aMr+mCpuOAgg=="], ["電話", "5rCR5ZyLIDc2IOW5tCAxMSDmnIggNiDml6Xlh7rnlJ/vvJrntIXljaHkuIrnmoTmnY7mtbfnlJ/jgII="]], "reset": ["hf_pw2", "hf_rx", "hf_role"]}, "post": {"name": "查無此人", "sub": "1–4 人・約 60–100 分鐘", "hk": "jn_", "hints": "hints/post.html", "tools": [["九份郵局・最後一封", "post/site.html", "卡片叫你掃 QR 時才打開"]], "talk": false, "key": [["局長室的門", "Mu+8izHvvIs1IOinku+8nTMg5YWDIDUg6KeS77yM5aum5ailIDY5Ljkg5omN55m86KGM44CBNjgg5bm05bmz5L+h5Y+q6KaBIDMg5YWDIOKGkiDlr4TkuZ3ku73nmoTlj6rliakgNjkuMTEuMDfvvIjnq4vlhqzvvInjgII="], ["麗卿的抽屜", "5bCP5Y2h5aOT5Zyo5bGA6ZW36L6m5YWs5qGM55qE5qGM5aKK5LiL77yb5Y675rys5rK56Kqq44CM5pyo6aCt55qE5qGM5a2Q5Y+I5byE6auS5LqG44CN77yM6ICM5omT57+75qmf5rK555qE5q2j5piv5bGA6ZW35a6k6YKj5by15qGM5a2QIOKGkiDmnKjpoK3vvJ3lsYDplbfjgILml6XoqJjvvJo2OSDlubTmmKXliIbliY3kuIDlpKnvvIw2OSDlubTmmKXliIYgMy8yMCDihpIgMy8xOeOAgg=="], ["辦公桌抽屜", "5Y675rys5rK5IDQw77yL5pel6KiYIDcg4oaSIDQ377ybNDDvvIvnhafniYcgMyDnmoQgMyDihpIgNDPvvIjlsI/ljaHpgqPloYrkuI3mmK/mqZ/msrnvvIzmk6bkuI3mjonvvInjgILnrKzkuIDmrKHvvJrpmL/lv6DluLbnm7jmqZ/jgIHpgoTmspLpgIHmnbHopb8g4oaSIOeFp+eJhyAzIOaykuaItOeOiemQsu+8m+mZs+WutiA2Ny43IOaJjeaQrOS+hiDihpIgNjcg5bm05Lit56eLIDkvMTfjgII="], ["分區抽籤圖", "6Zi/5b+g5oq95Yiw77ya6LyV5L6/6Lev44CB6LyV5b+r6Lev44CB6LyV5ZKM6Lev44CB6LGO5bSO6Lev44CC"], ["照片框", "5oqK5pyI5puG57SZ55qE54Gw5qC85Ymq5o6J77yM5q2j6JGX55aK5Zyo6Zu75aCx56i/5LiK77yM5bCN6b2K5Zub6KeS57SF6Imy6KiY6Jmf77yM6K6A5Ye677ya44CM5qGG55qE6ZGw5YyZ5Zyo6Zu76Kmx5bqV5LiL44CN4oaSIOe/u+mWi+OAjOmbu+ipseOAjeWNoeOAgg=="], ["信箱", "5b+g55qE6Lev5q6177yL5aeT6Zmz77yLNjcuNyDmkKzkvobvvIvlhanlgIvlpbPlhZIg4oaSIOi8leS+v+i3ryAxNTcg4oaSIOesrCAxNCDomZ/jgILmnKjniYzmn6Xpm7vnorznsL/vvIjkuIrvvInvvJrpmbPvvIvkvr8g4oaSIOiXjSA544CC5pyo54mM5LiN5piv6Zu75aCx77yM5LiN55So5rib44CC"], ["電報與鐵櫃", "MTEvNSDpgqPlvLXmmK/pmL/lv6Dlrrboo6HnmoTllqrkuovjgILlj6bkuIDlvLXmmK8gMTEvNiDmlLbnmoTvvIjpupfljb/nrYboqJjvvInvvIzmr4/norzmuJsgNiDihpIg6YeR55Oc55+z56WI5aCC6LevIDMxIOiZn+OAgjY5LjExIOW3sueUqOaWsOWNgOiZnyAyNCDihpIgMjQzMeOAgg=="], ["最後兩道鎖", "5beu5Yuk57C/IDExLzgg5Luj6Zi/5b+g55qE5piv5by15paH5b6377yb6KGo5byf77yd54Wn54mHIDQg55qE6Zi/5b6344CC6Zi/5ayk77ya546J5qKFIDExLzIwIOi3n+mYv+i8neS4gOi1t+iri+WpmuWBh++8m+engOe+juWOu+S6humHkeeTnOefs++8m+abv+acqOmgreavj+aciOWMr+mMouOAgeiomOW+l+S7lueUn+aXpeeahOaYr+eOi+m6l+WNv+OAgg=="]], "reset": []}}},SALT='puzzle-app-';
+const $=id=>document.getElementById(id);let S=null,bg=null,bper='all',prev='home';
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+$('sn').addEventListener('input',e=>{let v=norm(e.target.value).slice(0,10);e.target.value=v.slice(0,2)+(v.length>2?'-'+v.slice(2,6):'')+(v.length>6?'-'+v.slice(6):'')});
+function show(id){['home','gmpick','game','finish','board'].forEach(x=>$(x).style.display=x==id?'block':'none');window.scrollTo(0,0)}
+// ---- 排行榜（試作：存在這支手機；正式版改接雲端） ----
+const LB={all(){return ls.get('app_lb')||[]},add(r){const a=LB.all();a.push(r);ls.set('app_lb',a)},official(g,serial){return LB.all().some(r=>r.g==g&&r.sh==serial&&!r.practice)}};
+async function enter(){$('m').textContent='';const v=norm($('sn').value);if(v.length!=10){$('m').textContent='序號是 10 個英數字。';return}
+ const hh=(await sha(SALT+v)).slice(0,24);
+ if(hh==C.GM){S={gm:true,sh:hh,code:v};ls.set('app_s',S);gmList();return}
+ const g=C.T[hh];if(!g){$('m').textContent='找不到這組序號，請再確認一次。';return}
+ S={gm:false,sh:hh,code:v,g};ls.set('app_s',S);openGame(g)}
+function gmList(){const l=$('gml');l.innerHTML='';for(const k in C.G){const b=document.createElement('button');b.className='btn';b.textContent=C.G[k].name;b.onclick=()=>{S.g=k;ls.set('app_s',S);openGame(k)};l.appendChild(b)}show('gmpick')}
+function logout(){ls.del('app_s');S=null;$('sn').value='';show('home')}
+const hkey=g=>C.G[g].hk+new URL(C.G[g].hints,location.href).pathname;
+function hstate(g){return ls.get(hkey(g))||{o:{},t0:null,pt:0}}
+function hscore(st){let s=0;for(const k in st.o){s+=k.endsWith('A')?1:(k.endsWith('B')?2:0)}return s}
+function el(st){if(!st.t0)return 0;const now=st.ps||Date.now();return Math.max(0,now-st.t0-(st.pt||0))}
+const fmt=ms=>{const e=Math.floor(ms/1000),t=n=>String(n).padStart(2,'0');return t(Math.floor(e/3600))+':'+t(Math.floor(e/60)%60)+':'+t(e%60)};
+function openGame(g){const G=C.G[g];$('gt').textContent=G.name;$('gs').textContent=G.sub;
+ $('badge').textContent=S.gm?'GM':(LB.official(g,S.sh)?'練習（已登榜）':'正式場');$('badge').className='tag'+(S.gm?' gm':'');
+ const tl=$('tl');tl.innerHTML='';const add=(t,s,fn)=>{const b=document.createElement('button');b.className='tile';b.innerHTML=t+'<small>'+s+'</small>';b.onclick=fn;tl.appendChild(b)};
+ G.tools.forEach(([t,u,s])=>add('📻 '+t,s,()=>openF(t,u)));
+ add('🧧 錦囊','卡關時打開・也是計時器',()=>openF('錦囊',G.hints));
+ if(G.talk)add('🎙 對講機','兩隊同一頻道',()=>openF('對講機','talk.html#ch='+S.sh.slice(0,16)));
+ add('🏁 破關結算','看完結局再按',()=>fin());add('🏆 排行榜','',()=>showBoard(g));
+ $('gmbox').style.display=S.gm?'block':'none';
+ if(S.gm){const k=$('keys');k.innerHTML='';G.key.forEach(([n,b])=>{const p=document.createElement('p');const d=new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));p.innerHTML='<b>'+n+'</b>：';p.appendChild(document.createTextNode(d));k.appendChild(p)})}
+ show('game');tick()}
+function tick(){if(!S||!S.g)return;const st=hstate(S.g);$('clk').textContent=st.t0?fmt(el(st)):'--:--:--';$('cs').textContent=st.t0?('錦囊扣分 '+hscore(st)+' 分'+(st.ps?'・暫停中':'')):'先打開「錦囊」按「開始遊戲・開始計時」'}
+setInterval(tick,1000);
+function openF(t,u){$('ftitle').textContent=t;$('fif').src=u;$('fr').style.display='flex'}
+function closeF(){$('fr').style.display='none';$('fif').src='about:blank';tick()}
+function gmReset(){if(!S||!S.gm||!confirm('確定清除這款遊戲在這支手機上的所有進度？'))return;const G=C.G[S.g];ls.del(hkey(S.g));G.reset.forEach(k=>ls.del(k));
+ for(const k of Object.keys(localStorage)){if(k.startsWith('jn')&&k.includes(C.G[S.g].hints))ls.del(k)}alert('已清除。其他手機（例如外勤那支）也要按頁面最下面的「重新開始」。');tick()}
+function calc(){const st=hstate(S.g),w=Math.max(0,parseInt($('fw').value||'0',10));return{st,w,score:10-hscore(st)-w}}
+function fin(){const {st,score}=calc();if(!st.t0){alert('還沒開始計時。');return}$('ft').textContent=fmt(el(st));$('fh').textContent=hscore(st);$('fs').textContent=score;$('fm').textContent='';
+ $('fw').oninput=()=>{$('fs').textContent=calc().score};show('finish')}
+function submitScore(){const {st,w,score}=calc();const name=($('fn').value||'').trim()||'無名隊伍';
+ if(S.gm){$('fm').textContent='GM 模式的成績不會登上排行榜。';return}
+ const practice=LB.official(S.g,S.sh);LB.add({g:S.g,sh:S.sh,name,score,ms:el(st),hint:hscore(st),wrong:w,at:Date.now(),practice});
+ $('fm').textContent=practice?'已記錄為練習（這組序號已經登過榜）。':'成績已登上排行榜！';setTimeout(()=>showBoard(S.g),900)}
+function showBoard(g){prev=S&&S.g?'game':'home';bg=g||bg||Object.keys(C.G)[0];const bt=$('bt');bt.innerHTML='';for(const k in C.G){const b=document.createElement('button');b.textContent=C.G[k].name;b.className=k==bg?'on':'';b.onclick=()=>{bg=k;showBoard(k)};bt.appendChild(b)}drawBoard();show('board')}
+function drawBoard(){[...$('bp').children].forEach((b,i)=>b.className=(i==0)==(bper=='all')?'on':'');const now=new Date();
+ let a=LB.all().filter(r=>r.g==bg&&!r.practice&&(bper=='all'||(new Date(r.at).getFullYear()==now.getFullYear()&&new Date(r.at).getMonth()==now.getMonth())));
+ a.sort((x,y)=>y.score-x.score||x.ms-y.ms);const tb=$('bb');tb.innerHTML='';
+ a.slice(0,50).forEach((r,i)=>{const tr=document.createElement('tr');[i+1,r.name,r.score,fmt(r.ms),r.hint].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+ $('bnote').textContent=a.length?'':'還沒有成績。';if(a.length)$('bnote').textContent='同分比時間。試作版：排行榜只存在這支手機上。'}
+function back(){show(prev=='game'&&S&&S.g?'game':'home')}
+(()=>{const s=ls.get('app_s');if(s){S=s;if(s.g)openGame(s.g);else if(s.gm)gmList()}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
