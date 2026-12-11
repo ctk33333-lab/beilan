@@ -82,7 +82,7 @@ function openGame(g){const G=C.G[g];$('gt').textContent=G.name;$('gs').textConte
  const tl=$('tl');tl.innerHTML='';const add=(t,s,fn)=>{const b=document.createElement('button');b.className='tile';b.innerHTML=t+'<small>'+s+'</small>';b.onclick=fn;tl.appendChild(b)};
  G.tools.forEach(([t,u,s])=>add('📻 '+t,s,()=>openF(t,u)));
  add('🧧 錦囊','卡關時打開・也是計時器',()=>openF('錦囊',G.hints));
- if(G.talk)add('🎙 對講機','兩隊同一頻道',()=>openF('對講機','talk.html#ch='+S.sh.slice(0,16)));
+ if(G.talk)add('🎙 對講機','兩隊同一頻道',()=>openF('對講機','talk.html?v=4#ch='+S.sh.slice(0,16)));
  add('🏁 破關結算','看完結局再按',()=>fin());add('🏆 排行榜','',()=>showBoard(g));
  $('gmbox').style.display=S.gm?'block':'none';
  if(S.gm){const k=$('keys');k.innerHTML='';G.key.forEach(([n,b])=>{const p=document.createElement('p');const d=new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));p.innerHTML='<b>'+n+'</b>：';p.appendChild(document.createTextNode(d));k.appendChild(p)})}
